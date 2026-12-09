@@ -1,115 +1,564 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
+/* ───────────────────────── Design tokens ───────────────────────── */
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, "SFMono-Regular", Menlo, monospace;
+
+  --color-obsidian: #05070b;
+  --color-graphite: #0b1017;
+  --color-graphite-2: #141b26;
+  --color-silver: #cdd6e3;
+  --color-mist: #8c98aa;
+  --color-ice: #a9dcff;
+  --color-cyan: #62e4ff;
+  --color-violet: #9b8cff;
+
+  --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-soft: cubic-bezier(0.33, 1, 0.68, 1);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+:root {
+  color-scheme: dark;
+  --radius-glass: 1.75rem;
+  --glass-blur: 22px;
+  --glass-fill: rgba(12, 17, 25, 0.42);
+  --glass-sheen: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.12) 0%,
+    rgba(255, 255, 255, 0.025) 34%,
+    rgba(255, 255, 255, 0) 58%,
+    rgba(169, 220, 255, 0.05) 100%
+  );
+  --glass-border: rgba(205, 225, 255, 0.13);
+  --glass-highlight: rgba(255, 255, 255, 0.22);
+  --glass-shadow: 0 40px 90px -46px rgba(0, 0, 0, 0.9), 0 14px 32px -20px rgba(0, 0, 0, 0.65);
+}
+
+html {
+  background: var(--color-obsidian);
+  scroll-behavior: smooth;
+  scroll-padding-top: 6rem;
+  scrollbar-color: rgba(169, 220, 255, 0.28) transparent;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: transparent;
+  color: var(--color-silver);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  min-height: 100dvh;
 }
 
-@keyframes slideUp {
-  from {
+::selection {
+  background: rgba(169, 220, 255, 0.26);
+  color: #fff;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-cyan);
+  outline-offset: 3px;
+  border-radius: 0.5rem;
+}
+
+/* ───────────────────── Atmosphere (static, GPU-cheap) ───────────────────── */
+.ambient {
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  pointer-events: none;
+  background:
+    radial-gradient(60vw 42vw at 10% -6%, rgba(98, 228, 255, 0.11), transparent 62%),
+    radial-gradient(52vw 40vw at 96% 18%, rgba(155, 140, 255, 0.08), transparent 60%),
+    radial-gradient(70vw 46vw at 50% 118%, rgba(169, 220, 255, 0.07), transparent 62%),
+    var(--color-obsidian);
+}
+
+.grid-tech {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image:
+    linear-gradient(rgba(169, 220, 255, 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(169, 220, 255, 0.045) 1px, transparent 1px);
+  background-size: 72px 72px;
+  -webkit-mask-image: radial-gradient(ellipse 70% 60% at 50% 0%, #000 0%, transparent 72%);
+  mask-image: radial-gradient(ellipse 70% 60% at 50% 0%, #000 0%, transparent 72%);
+}
+
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  pointer-events: none;
+  opacity: 0.045;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* ───────────────────────── Glass system ───────────────────────── */
+@layer components {
+  .glass {
+    position: relative;
+    isolation: isolate;
+    border-radius: var(--radius-glass);
+    background: var(--glass-sheen), var(--glass-fill);
+    -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(140%);
+    backdrop-filter: blur(var(--glass-blur)) saturate(140%);
+    border: 1px solid var(--glass-border);
+    box-shadow:
+      inset 0 1px 0 var(--glass-highlight),
+      inset 0 -24px 48px -36px rgba(140, 200, 255, 0.14),
+      var(--glass-shadow);
+  }
+
+  .glass-strong {
+    --glass-blur: 30px;
+    --glass-fill: rgba(9, 13, 20, 0.62);
+  }
+
+  .glass-soft {
+    --glass-blur: 16px;
+    --glass-fill: rgba(22, 32, 46, 0.22);
+  }
+
+  .glass-pill {
+    border-radius: 9999px;
+  }
+
+  /* Thin reflective border: a masked gradient ring. */
+  .glass-edge::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    border-radius: inherit;
+    padding: 1px;
+    pointer-events: none;
+    background: linear-gradient(
+      140deg,
+      rgba(255, 255, 255, 0.6) 0%,
+      rgba(255, 255, 255, 0.06) 26%,
+      rgba(169, 220, 255, 0.12) 52%,
+      rgba(255, 255, 255, 0.03) 74%,
+      rgba(255, 255, 255, 0.38) 100%
+    );
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  }
+
+  /* Pointer-following specular reflection (x/y set via --mx / --my). */
+  .glass-sheen-hover::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    border-radius: inherit;
+    pointer-events: none;
     opacity: 0;
-    transform: translateY(50px);
+    background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 0%), rgba(255, 255, 255, 0.13), transparent 46%);
+    transition: opacity 0.6s var(--ease-expo);
   }
 
-  to {
+  .glass-sheen-hover:hover::after,
+  .glass-sheen-hover:focus-within::after {
     opacity: 1;
-    transform: translateY(0);
+  }
+
+  /* Buttons */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6rem;
+    height: 3rem;
+    padding: 0 1.5rem;
+    border-radius: 9999px;
+    font-size: 0.92rem;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+    transition:
+      transform 0.7s var(--ease-expo),
+      box-shadow 0.7s var(--ease-expo),
+      background-color 0.4s,
+      color 0.4s,
+      border-color 0.4s;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .btn:active {
+    transform: scale(0.98);
+  }
+
+  .btn-primary {
+    color: #04111b;
+    background: linear-gradient(180deg, #f2f9ff 0%, #bfe6ff 55%, #8fd4f7 100%);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.95),
+      inset 0 -2px 6px rgba(40, 120, 170, 0.25),
+      0 14px 40px -12px rgba(98, 228, 255, 0.55);
+  }
+
+  .btn-primary:hover {
+    box-shadow:
+      inset 0 1px 0 #fff,
+      inset 0 -2px 6px rgba(40, 120, 170, 0.25),
+      0 22px 56px -12px rgba(98, 228, 255, 0.75);
+    transform: translateY(-1px);
+  }
+
+  .btn-glass {
+    color: var(--color-silver);
+    background: var(--glass-sheen), rgba(14, 20, 30, 0.45);
+    border: 1px solid var(--glass-border);
+    -webkit-backdrop-filter: blur(18px);
+    backdrop-filter: blur(18px);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  }
+
+  .btn-glass:hover {
+    color: #fff;
+    border-color: rgba(205, 225, 255, 0.28);
+    background: var(--glass-sheen), rgba(24, 34, 50, 0.55);
+  }
+
+  /* Typography scale */
+  .t-display {
+    font-size: clamp(3.25rem, 11vw, 12rem);
+    line-height: 0.84;
+    letter-spacing: -0.065em;
+    font-weight: 500;
+  }
+
+  .t-h1 {
+    font-size: clamp(2.6rem, 6.4vw, 6rem);
+    line-height: 0.96;
+    letter-spacing: -0.05em;
+    font-weight: 500;
+  }
+
+  .t-h2 {
+    font-size: clamp(2.1rem, 4.4vw, 4rem);
+    line-height: 1.02;
+    letter-spacing: -0.042em;
+    font-weight: 500;
+  }
+
+  .t-h3 {
+    font-size: clamp(1.35rem, 2.2vw, 1.75rem);
+    line-height: 1.12;
+    letter-spacing: -0.025em;
+    font-weight: 500;
+  }
+
+  .t-lede {
+    font-size: clamp(1.05rem, 1.4vw, 1.25rem);
+    line-height: 1.65;
+    color: #a6b2c2;
+    font-weight: 400;
+  }
+
+  .t-eyebrow {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    line-height: 1;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    color: var(--color-ice);
+  }
+
+  .t-meta {
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    line-height: 1.5;
+    letter-spacing: 0.02em;
+    color: var(--color-mist);
+  }
+
+  .text-gradient {
+    background: linear-gradient(100deg, #ffffff 0%, #d9efff 38%, #8fd8f5 70%, #6b8cff 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  /* Hover-only affordances become always-visible on touch screens. */
+  .reveal-on-hover {
+    opacity: 0;
+    transform: translateY(10px);
+    transition: opacity 0.5s var(--ease-expo), transform 0.7s var(--ease-expo);
+  }
+
+  .group:hover .reveal-on-hover,
+  .group:focus-within .reveal-on-hover {
+    opacity: 1;
+    transform: none;
+  }
+
+  .no-scrollbar {
+    scrollbar-width: none;
+  }
+
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
   }
 }
 
-.animate-slide-up {
-  animation: slideUp 0.8s ease-out forwards;
+/* ───────────────────── Scroll-driven card stack ─────────────────────
+   Sticky pinning + cascading offsets create a fanned deck. The depth
+   (scale / dim) effect is applied by StackCards via rAF, and is disabled
+   for short viewports and reduced motion. */
+:root {
+  --card-height: 440px;
+  --card-top-offset: 112px; /* clears the floating nav island */
+  --card-peek-gap: 22px; /* visible header edge of each stacked card */
+  --card-margin-bottom: 42vh; /* scroll runway between cards */
 }
 
-@keyframes scroll {
-  0% {
-    transform: translateX(0);
+.stack-container {
+  position: relative;
+  padding-bottom: 10vh; /* last card stays pinned briefly before exiting */
+}
+
+.stack-card {
+  position: sticky;
+  top: calc(var(--card-top-offset) + (var(--card-index, 0) * var(--card-peek-gap)));
+  height: var(--card-height);
+  margin-bottom: var(--card-margin-bottom);
+  transform-origin: top center;
+}
+
+.stack-card:last-child {
+  margin-bottom: 0; /* no dead scroll space after the final card */
+}
+
+.stack-card__inner {
+  height: 100%;
+  width: 100%;
+  transform-origin: top center;
+  will-change: transform, filter;
+}
+
+@media (max-width: 767px) {
+  :root {
+    --card-height: 480px;
+    --card-top-offset: 84px;
+    --card-peek-gap: 12px;
+    --card-margin-bottom: 36vh;
+  }
+}
+
+/* Short viewports: stacking would clip content, so fall back to normal flow. */
+@media (max-height: 700px) {
+  .stack-card {
+    position: relative;
+    top: auto;
+    height: auto;
+    margin-bottom: 2rem;
   }
 
-  100% {
-    transform: translateX(-50%);
+  .stack-card__inner {
+    height: auto;
+    min-height: 300px;
   }
 }
 
-.animate-scroll {
-  animation: scroll var(--animation-duration, 40s) linear infinite;
-}
-
-@keyframes blob {
-  0% {
-    transform: translate(0px, 0px) scale(1);
-  }
-
-  33% {
-    transform: translate(30px, -50px) scale(1.1);
-  }
-
-  66% {
-    transform: translate(-20px, 20px) scale(0.9);
-  }
-
-  100% {
-    transform: translate(0px, 0px) scale(1);
+@media (prefers-reduced-motion: reduce) {
+  .stack-card__inner {
+    transform: none !important;
+    filter: none !important;
   }
 }
 
-.animate-blob {
-  animation: blob 7s infinite;
+/* ───────────── Scroll choreography: runways + sticky stages ─────────────
+   A tall runway creates scroll time; a sticky stage locks the camera while
+   progress (0→1) drives scale / translateX / opacity. Overflow must never be
+   set on ancestors of these (it breaks sticky); the stage clips itself. */
+.runway {
+  position: relative;
 }
 
-.animation-delay-2000 {
-  animation-delay: 2s;
+.runway--zoom {
+  height: 280vh;
 }
 
-.animation-delay-4000 {
-  animation-delay: 4s;
+.runway--horizontal {
+  height: 340vh;
 }
 
-/* Custom Scrollbar - Purple Theme */
-::-webkit-scrollbar {
-  width: 10px;
+.sticky-stage {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
 }
 
-::-webkit-scrollbar-track {
-  background: #0a0a0a;
-  /* Dark background matching the page */
+.zoom-frame {
+  will-change: transform, opacity, filter;
+  transform-origin: center center;
 }
 
-::-webkit-scrollbar-thumb {
-  background: linear-gradient(180deg, #7e22ce 0%, #a855f7 100%);
-  /* Purple gradient */
-  border-radius: 5px;
-  border: 2px solid #0a0a0a;
-  /* Padding effect */
+.horiz-track {
+  display: flex;
+  gap: 2rem;
+  padding-inline: 8vw;
+  width: max-content;
+  will-change: transform;
 }
 
-::-webkit-scrollbar-thumb:hover {
-  background: linear-gradient(180deg, #9333ea 0%, #c084fc 100%);
-  /* Brighter on hover */
+.h-card {
+  width: min(64vw, 600px);
+  height: min(62vh, 560px);
+  flex-shrink: 0;
 }
 
-/* Standard Scrollbar Support */
-html {
-  scrollbar-width: thin;
-  scrollbar-color: #7e22ce #0a0a0a;
+/* Native mobile fallback: snap-scrolling row (no scroll-jacking on phones). */
+.horiz-native {
+  display: flex;
+  gap: 1rem;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  padding: 0.5rem 1.25rem 1.5rem;
+  scrollbar-width: none;
+}
+
+.horiz-native::-webkit-scrollbar {
+  display: none;
+}
+
+.horiz-native .h-card {
+  width: 80vw;
+  height: 460px;
+  scroll-snap-align: center;
+}
+
+@media (max-width: 767px) {
+  .runway--zoom {
+    height: 220vh;
+  }
+}
+
+@media (max-height: 700px) {
+  .runway--zoom {
+    height: 190vh;
+  }
+
+  .runway--horizontal {
+    height: 280vh;
+  }
+
+  .h-card {
+    height: 52vh;
+  }
+}
+
+/* ───────────────────────── Motion primitives ───────────────────────── */
+@keyframes rail-x {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(-50%, 0, 0); }
+}
+
+.rail-track {
+  display: flex;
+  width: max-content;
+  gap: var(--rail-gap, 1.25rem);
+  animation: rail-x var(--rail-duration, 60s) linear infinite;
+  will-change: transform;
+}
+
+.rail:hover .rail-track,
+.rail:focus-within .rail-track {
+  animation-play-state: paused;
+}
+
+@keyframes cue {
+  0% { transform: translateY(-100%); }
+  60%, 100% { transform: translateY(100%); }
+}
+
+.scroll-cue::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to bottom, transparent, var(--color-cyan));
+  animation: cue 2.4s var(--ease-soft) infinite;
+}
+
+@keyframes sweep {
+  0% { transform: translateX(-120%); }
+  100% { transform: translateX(260%); }
+}
+
+.light-sweep::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 40%, rgba(169, 220, 255, 0.08) 50%, transparent 60%);
+  animation: sweep 9s var(--ease-soft) infinite;
+  pointer-events: none;
+}
+
+/* Soft vignette so rectangular poster photography melts into the atmosphere. */
+.poster-fade {
+  -webkit-mask-image: radial-gradient(ellipse 68% 62% at 50% 50%, #000 56%, transparent 100%);
+  mask-image: radial-gradient(ellipse 68% 62% at 50% 50%, #000 56%, transparent 100%);
+}
+
+.mask-x {
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
+}
+
+/* ───────────────────────── Responsive + accessibility ───────────────────────── */
+@media (max-width: 767px) {
+  :root {
+    --glass-blur: 14px;
+  }
+
+  .glass-strong {
+    --glass-blur: 18px;
+  }
+
+  body::after {
+    display: none;
+  }
+}
+
+@media (hover: none) {
+  .reveal-on-hover {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass,
+  .glass-strong,
+  .glass-soft,
+  .btn-glass {
+    background: rgba(12, 17, 25, 0.94);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .rail-track {
+    animation: none;
+  }
 }

@@ -5,9 +5,9 @@ const cloudinary = require('cloudinary').v2;
 
 // Configuration
 cloudinary.config({
-    cloud_name: 'dmaiwu7zn',
-    api_key: '921318436438925',
-    api_secret: 'KhJfH9wAlHorqpRX7c0vX0sXB9g'
+    cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
+    api_key: process.env.CLOUDINARY_API_KEY,
+    api_secret: process.env.CLOUDINARY_API_SECRET
 });
 
 const PUBLIC_DIR = path.join(__dirname, '../public');

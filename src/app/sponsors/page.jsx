@@ -1,117 +1,136 @@
-'use client';
+import Link from "next/link";
+import { ArrowUpRight } from "lucide-react";
+import PageHeader from "@/components/ui/PageHeader";
+import Photo from "@/components/ui/Photo";
+import { Reveal, Stagger, StaggerItem } from "@/components/ui/Reveal";
+import { SPONSORS, TIER_CONFIG } from "@/data/sponsors";
+import { cn } from "@/lib/utils";
 
-import dynamic from 'next/dynamic';
-import { getCloudinaryUrl } from '@/lib/cloudinary';
-
-// Disable SSR for components that may touch window/document
-const PixelCard = dynamic(() => import('../../components/ui/PixelCard'), { ssr: false });
-const Navbar = dynamic(() => import('../../components/ui/navbar').then(mod => mod.Navbar), { ssr: false });
-const Footer = dynamic(() => import('../../components/ui/footer-section').then(mod => mod.Footer), { ssr: false });
-
-
-const SPONSORS = {
-    title: [
-        // { name: '3deology', logo: '/sponsors/3deology.png' },
-        { name: 'PCCOE ', logo: 'logos/pccoe-logo-new-removebg-preview.png', href: "https://www.pccoepune.com/" }
-    ],
-    platinum: [
-        { name: '3deology', logo: '/logos/3deology.png', href: "https://www.3deology.co.in/" },
-        { name: 'MAHLE', logo: '/logos/image copy 6.png', href: "https://mahle.com/" },
-        { name: 'Solidworks', logo: '/logos/image copy 2.png', href: "https://www.solidworks.com/" },
-        { name: 'Altium', logo: '/logos/download-removebg-preview copy.png', href: "https://altium.com/", scale: 2 },
-        { name: 'TechnoWings', logo: '/logos/image copy 9.png', href: "https://technowingsind.com/" },
-        { name: 'Odrive', logo: '/logos/image copy 4.png', href: "https://odriverobotics.com/" },
-        { name: 'Slamtec', logo: '/logos/header-logo-removebg-preview.png', href: "https://www.slamtec.com/en?gad_source=1&gad_campaignid=22761052052&gclid=CjwKCAiAjojLBhAlEiwAcjhrDu-3GhE6CfJO7UHLjn3WiTVN9Xs7dnYXhkFhsIRMCwAY4wXTbIwoCRoCcygQAvD_BwE" },
-    ],
-    gold: [
-        { name: 'Arihant ', logo: 'logos/arihant-removebg-preview.png', href: "https://www.google.com/maps/place/Arihant+Electrical+Services,+Mahindra+Gate+2,+Maharashtra+410501/data=!4m2!3m1!1s0x3bc2b71f8aa53579:0x2ae99224ae170c37?utm_source=mstt_1&entry=gps&lucs=47068609&g_ep=CAESCTExLjgzLjMwMRgAINeCAyoINDcwNjg2MDlCAklO" },
-        { name: 'YOJAK', logo: '/logos/image copy 5.png', href: "https://yojak.org/" },
-        { name: 'CYTRON', logo: '/logos/image copy 7.png', href: "https://www.cytron.io/" },
-        { name: 'SEQURE', logo: '/logos/image copy 8.png', href: "https://sequremall.com/" },
-        { name: 'Ploymaker', logo: 'logos/ploymaker.png', href: "https://polymaker.com/" },
-
-    ],
-    silver: [
-        { name: 'Ashok Laser', logo: '/logos/ashok laser.jpg', href: "https://ashoklaser.com/" },
-        { name: 'Baker', logo: '/logos/baker.png', href: "https://bakergauges.com/" },
-        { name: 'Tulesh industries', logo: '/logos/himanshu industries.png', href: "https://maps.app.goo.gl/fajtt3vJf8Siwttb8", scale: 2, translateY: '-30px', translateX: '-10px' },
-        { name: 'pranita industries', logo: '/logos/pranita industries.png', href: "https://maps.app.goo.gl/M28mNYkEC5WHgn5S8" },
-        { name: 'SK Tooling', logo: '/logos/image copy 11.png', href: "https://maps.app.goo.gl/aVtCzpCbYfgwKoHh9" },
-        { name: 'MOLEX', logo: '/logos/copy image 13.png', href: "https://www.molex.com/en-us/home" },
-        { name: 'Only Screws', logo: '/logos/image copy 12.png', href: "https://www.onlyscrews.in/" },
-        { name: 'Microlaser', logo: '/logos/microlaser.PNG', href: "https://microlaser.com" },
-        { name: 'Sourcepoint', logo: 'logos/image copy 15.png', href: 'https://www.sourcepointindia.com/' },
-    ],
-    bronze: [
-        { name: 'Santosh Engineering Work', logo: 'logos/image copy.png', href: "https://maps.app.goo.gl/QpUiN9akvKrxq7po6" },
-        { name: 'Fabxotic', logo: '/logos/image copy 10.png', href: "https://www.fabxotic.com/" },
-
-        { name: 'Dhanashree Lathe ', logo: '/logos/dhan-removebg-preview.png', href: "https://maps.app.goo.gl/LdXgyBqwPoz2zK2r9" },
-        { name: 'VR Coatings', logo: 'logos/image copy 14.png', href: 'https://www.vrcoatings.net/' },
-        { name: 'Tech Star', logo: 'logos/tech-removebg-preview.png', href: 'https://maps.app.goo.gl/ToVJDgKjR2dfNbdM7' },
-
-
-    ]
+export const metadata = {
+  title: "Sponsors",
+  description: "The title, platinum, gold, silver and bronze partners supporting Team Automatons.",
 };
 
-const TIER_CONFIG = {
-    title: { label: 'Title Sponsors', variant: 'title', color: 'text-purple-400' },
-    platinum: { label: 'Platinum Sponsors', variant: 'platinum', color: 'text-slate-100' },
-    gold: { label: 'Gold Sponsors', variant: 'gold', color: 'text-amber-400' },
-    silver: { label: 'Silver Sponsors', variant: 'silver', color: 'text-slate-300' },
-    bronze: { label: 'Bronze Sponsors', variant: 'bronze', color: 'text-orange-400' }
-};
+const TIERS = [
+  { key: "platinum", grid: "grid-cols-2 md:grid-cols-3 lg:grid-cols-4", tile: "h-40 md:h-44" },
+  { key: "gold", grid: "grid-cols-2 md:grid-cols-3 lg:grid-cols-5", tile: "h-32" },
+  { key: "silver", grid: "grid-cols-2 md:grid-cols-3 lg:grid-cols-5", tile: "h-28" },
+  { key: "bronze", grid: "grid-cols-2 md:grid-cols-3 lg:grid-cols-5", tile: "h-24" },
+];
+
+/** Logo on a frosted-white plate so dark marks keep strong contrast. Logos are never stretched. */
+function PartnerTile({ partner, tileHeight }) {
+  return (
+    <a
+      href={partner.href}
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label={`${partner.name.trim()} (opens in a new tab)`}
+      className="group flex flex-col gap-4"
+    >
+      <div
+        className={cn(
+          "relative overflow-hidden rounded-[1.5rem] bg-[linear-gradient(170deg,#ffffff,#e4edf7)] p-6 shadow-[inset_0_1px_0_#ffffff,0_24px_50px_-28px_rgba(0,0,0,0.9)] ring-1 ring-white/25 transition-transform duration-700 ease-expo group-hover:-translate-y-1 group-focus-visible:-translate-y-1",
+          tileHeight,
+        )}
+      >
+        <div className="relative h-full w-full">
+          <Photo
+            src={partner.logo}
+            alt=""
+            fit="contain"
+            transform="w_700"
+            sizes="(min-width:1024px) 20vw, 45vw"
+            fallback={<span className="font-mono text-xs text-neutral-500">{partner.name.trim()}</span>}
+            className="transition-transform duration-700 ease-expo group-hover:scale-[1.05]"
+          />
+        </div>
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-gradient-to-br from-transparent via-transparent to-ice/25 opacity-0 transition-opacity duration-700 group-hover:opacity-100"
+        />
+      </div>
+      <div className="flex items-center justify-between gap-3 px-1">
+        <span className="text-sm text-silver">{partner.name.trim()}</span>
+        <ArrowUpRight aria-hidden="true" className="size-3.5 text-mist transition-transform duration-500 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+      </div>
+    </a>
+  );
+}
 
 export default function SponsorsPage() {
-    return (
-        <div className="min-h-screen w-full bg-slate-950 text-white relative overflow-hidden flex flex-col">
-            <Navbar />
+  return (
+    <>
+      <PageHeader
+        eyebrow="Partners"
+        title="Partners who power the build."
+        lede="Our sponsors, grouped by tier from title sponsor to bronze. Every logo links to the partner's website or location."
+      />
 
-            {/* Background Gradients */}
-            <div className="absolute top-0 left-1/4 w-96 h-96 bg-purple-900/20 rounded-full blur-3xl -z-10" />
-            <div className="absolute bottom-0 right-1/4 w-96 h-96 bg-indigo-900/20 rounded-full blur-3xl -z-10" />
-
-            <main className="flex-grow py-24 px-4 md:px-8 mt-20">
-                <div className="max-w-7xl mx-auto space-y-28">
-                    {Object.entries(SPONSORS).map(([tier, sponsors]) => (
-                        <div key={tier} className="flex flex-col items-center animate-fade-in-up">
-                            <h2 className={`text-3xl md:text-4xl font-bold mb-12 tracking-wide capitalize ${TIER_CONFIG[tier].color} drop-shadow-lg`}>
-                                {TIER_CONFIG[tier].label}
-                            </h2>
-                            <div className="flex flex-wrap justify-center gap-10">
-                                {sponsors.map((sponsor, idx) => (
-                                    <div
-                                        key={idx}
-                                        className="block transition-transform duration-300"
-                                    >
-                                        <PixelCard variant={TIER_CONFIG[tier].variant}>
-                                            <div className="absolute inset-0 flex items-center justify-center p-8 z-10">
-                                                <div className="relative w-full h-full flex items-center justify-center filter drop-shadow-xl">
-                                                    <a
-                                                        href={sponsor.href || '#'}
-                                                        target="_blank"
-                                                        rel="noopener noreferrer"
-                                                        className={`flex items-center justify-center max-w-full max-h-full transition-transform duration-300 ${sponsor.href ? 'cursor-pointer hover:scale-105' : 'cursor-default pointer-events-none'}`}
-                                                    >
-                                                        <img
-                                                            src={getCloudinaryUrl(sponsor.logo)}
-                                                            alt={sponsor.name}
-                                                            className="max-w-full max-h-full object-contain"
-                                                            style={{ transform: `scale(${sponsor.scale || 1}) translate(${sponsor.translateX || '0px'}, ${sponsor.translateY || '0px'})` }}
-                                                        />
-                                                    </a>
-                                                </div>
-                                            </div>
-                                        </PixelCard>
-                                    </div>
-                                ))}
-                            </div>
-                        </div>
-                    ))}
+      <section aria-labelledby="tier-title" className="px-5 md:px-12 lg:px-20">
+        <div className="mx-auto max-w-[1400px]">
+          <Reveal>
+            <div className="glass glass-edge glass-strong relative overflow-hidden rounded-[2.5rem] p-6 md:p-14">
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 bg-[radial-gradient(50%_80%_at_50%_0%,rgba(98,228,255,0.14),transparent_70%)]"
+              />
+              <div className="relative grid items-center gap-10 md:grid-cols-12">
+                <div className="md:col-span-5">
+                  <p className="t-eyebrow">Title sponsor</p>
+                  <h2 id="tier-title" className="t-h2 mt-5 text-white">
+                    {TIER_CONFIG.title.label.replace(/s$/, "")}
+                  </h2>
+                  <p className="t-lede mt-6 text-[1rem]">The principal partner recognised as Team Automatons&apos; title sponsor.</p>
                 </div>
-            </main>
-
-            <Footer />
+                <div className="md:col-span-7">
+                  {SPONSORS.title.map((partner) => (
+                    <PartnerTile key={partner.name} partner={partner} tileHeight="h-56 md:h-72" />
+                  ))}
+                </div>
+              </div>
+            </div>
+          </Reveal>
         </div>
-    );
+      </section>
+
+      {TIERS.map((tier) => {
+        const partners = SPONSORS[tier.key];
+        const headingId = `tier-${tier.key}`;
+        return (
+          <section key={tier.key} aria-labelledby={headingId} className="px-5 py-24 md:px-12 md:py-32 lg:px-20">
+            <div className="mx-auto max-w-[1400px]">
+              <div className="flex items-end justify-between gap-6 border-b border-white/10 pb-6">
+                <h2 id={headingId} className="t-h2 text-white">
+                  {TIER_CONFIG[tier.key].label}
+                </h2>
+                <span className="t-meta">{String(partners.length).padStart(2, "0")} partners</span>
+              </div>
+              <Stagger as="ul" className={cn("mt-12 grid gap-x-6 gap-y-12", tier.grid)} step={0.05}>
+                {partners.map((partner) => (
+                  <StaggerItem as="li" key={`${tier.key}-${partner.name}`}>
+                    <PartnerTile partner={partner} tileHeight={tier.tile} />
+                  </StaggerItem>
+                ))}
+              </Stagger>
+            </div>
+          </section>
+        );
+      })}
+
+      <section className="px-3 pb-32 pt-10 md:px-6">
+        <div className="glass glass-edge mx-auto flex max-w-[1400px] flex-col items-start justify-between gap-8 rounded-[2.5rem] p-8 md:flex-row md:items-center md:p-14">
+          <div>
+            <p className="t-eyebrow">Partnership</p>
+            <h2 className="t-h3 mt-4 text-white">Interested in supporting the team?</h2>
+            <p className="t-lede mt-3 text-[1rem]">Get in touch through the contact page and the team will respond.</p>
+          </div>
+          <Link href="/contact" className="btn btn-primary">
+            Contact the team
+            <ArrowUpRight aria-hidden="true" className="size-4" />
+          </Link>
+        </div>
+      </section>
+    </>
+  );
 }
