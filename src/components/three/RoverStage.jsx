@@ -40,13 +40,11 @@ function supportsWebGL() {
   }
 }
 
-// Capability is evaluated once on the client (WebGL probe + media queries), then cached.
+// Capability is evaluated once on the client (WebGL probe), then cached.
 let capabilityCache = null;
 function readCapability() {
   if (capabilityCache === null) {
-    const desktop = window.matchMedia("(min-width: 1024px)").matches;
-    const motionAllowed = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    capabilityCache = desktop && motionAllowed && supportsWebGL();
+    capabilityCache = supportsWebGL();
   }
   return capabilityCache;
 }
@@ -91,9 +89,17 @@ function Annotations({ items }) {
  * interactive 3D model is only mounted on desktop, with WebGL and motion
  * allowed, while the stage is near the viewport, and it unmounts when scrolled away.
  */
-export default function RoverStage({ poster, posterAlt, annotations = [], className, priority = false }) {
+export default function RoverStage({
+  poster,
+  posterAlt,
+  annotations = [],
+  className,
+  priority = false,
+  scrollTracking = true,
+}) {
   const ref = useRef(null);
-  const [inView, setInView] = useState(false);
+  const scrollProgressRef = useRef(0);
+  const [inView, setInView] = useState(true);
   const capable = useSyncExternalStore(noopSubscribe, readCapability, serverCapability);
   const [ready, setReady] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -102,11 +108,38 @@ export default function RoverStage({ poster, posterAlt, annotations = [], classN
     const el = ref.current;
     if (!el) return undefined;
     const observer = new IntersectionObserver(([entry]) => setInView(entry.isIntersecting), {
-      rootMargin: "160px 0px",
+      rootMargin: "320px 0px",
     });
     observer.observe(el);
     return () => observer.disconnect();
   }, []);
+
+  useEffect(() => {
+    if (!scrollTracking) return undefined;
+    let raf = 0;
+
+    const update = () => {
+      raf = 0;
+      const vh = window.innerHeight || 1;
+      // 0 at page top, 1 after scrolling ~75% of a viewport through the hero.
+      const progress = Math.min(1, Math.max(0, window.scrollY / (vh * 0.75)));
+      scrollProgressRef.current = progress;
+    };
+
+    const onScroll = () => {
+      if (raf) return;
+      raf = window.requestAnimationFrame(update);
+    };
+
+    update();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+      if (raf) window.cancelAnimationFrame(raf);
+    };
+  }, [scrollTracking]);
 
   const onReady = useCallback(() => setReady(true), []);
   const onError = useCallback(() => {
@@ -138,7 +171,7 @@ export default function RoverStage({ poster, posterAlt, annotations = [], classN
 
       {mountCanvas && (
         <RoverBoundary onError={onError}>
-          <RoverViewer onReady={onReady} onError={onError} />
+          <RoverViewer onReady={onReady} onError={onError} scrollProgressRef={scrollProgressRef} />
         </RoverBoundary>
       )}
 
