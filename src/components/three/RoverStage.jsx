@@ -85,9 +85,9 @@ function Annotations({ items }) {
 }
 
 /**
- * Rover showcase. The static poster renders immediately (LCP-friendly). The
- * interactive 3D model is only mounted on desktop, with WebGL and motion
- * allowed, while the stage is near the viewport, and it unmounts when scrolled away.
+ * Rover showcase. The interactive 3D model is mounted when WebGL is available
+ * and the stage is near the viewport, and unmounts when scrolled away. A static
+ * poster is used only as a no-WebGL / load-failure fallback.
  */
 export default function RoverStage({
   poster,
@@ -147,27 +147,29 @@ export default function RoverStage({
     setReady(false);
   }, []);
 
-  const mountCanvas = capable && inView && !failed;
+  // Keep the canvas mounted once capable (unmounting on scroll can trigger
+  // context-loss and a sticky failed state, leaving only the poster).
+  const mountCanvas = capable && !failed;
+  const showPoster = !capable || failed;
 
   return (
     <div ref={ref} className={cn("relative isolate overflow-hidden", className)}>
-      <div
-        className={cn(
-          "absolute inset-0 transition-opacity duration-[1.6s] ease-expo",
-          mountCanvas && ready ? "opacity-0" : "opacity-100",
-        )}
-        style={{ maskImage: POSTER_MASK, WebkitMaskImage: POSTER_MASK }}
-      >
-        <Photo
-          src={poster}
-          alt={posterAlt}
-          priority={priority}
-          fit="contain"
-          sizes="(min-width:1024px) 55vw, 100vw"
-          transform="w_1400"
-          fallbackLabel="Rover image unavailable"
-        />
-      </div>
+      {showPoster && (
+        <div
+          className="absolute inset-0"
+          style={{ maskImage: POSTER_MASK, WebkitMaskImage: POSTER_MASK }}
+        >
+          <Photo
+            src={poster}
+            alt={posterAlt}
+            priority={priority}
+            fit="contain"
+            sizes="(min-width:1024px) 55vw, 100vw"
+            transform="w_1400"
+            fallbackLabel="Rover image unavailable"
+          />
+        </div>
+      )}
 
       {mountCanvas && (
         <RoverBoundary onError={onError}>
