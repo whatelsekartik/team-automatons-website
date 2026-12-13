@@ -58,7 +58,7 @@ function PillarCard({ pillar, className }) {
         className="group glass glass-edge glass-sheen-hover relative block overflow-hidden rounded-[2.5rem] md:h-[min(80vh,780px)]"
       >
         {/* Photo: visible as its own block on mobile, full-bleed on desktop */}
-        <div className="relative aspect-[4/3.25] overflow-hidden md:absolute md:inset-0 md:aspect-auto">
+        <div className="relative aspect-[4/3] overflow-hidden md:absolute md:inset-0 md:aspect-auto">
           <ParallaxMedia distance={6} className="absolute inset-0">
             <Photo
               src={pillar.image}
@@ -70,11 +70,11 @@ function PillarCard({ pillar, className }) {
           </ParallaxMedia>
           <div
             aria-hidden="true"
-            className="absolute inset-0 bg-gradient-to-t from-obsidian/75 via-obsidian/5 to-transparent md:from-obsidian md:via-obsidian/30 md:to-transparent"
+            className="absolute inset-0 bg-gradient-to-t from-obsidian/55 via-transparent to-transparent md:from-obsidian md:via-obsidian/30 md:to-transparent"
           />
         </div>
 
-        <div className="relative -mt-8 px-3 pb-3 md:absolute md:inset-x-5 md:bottom-5 md:mt-0 md:p-0">
+        <div className="relative -mt-5 px-3 pb-3 md:absolute md:inset-x-5 md:bottom-5 md:mt-0 md:p-0">
           <div className="glass glass-strong glass-edge rounded-[2rem] p-5 md:p-9">
             <div className="flex items-start justify-between gap-6">
               <span className="t-eyebrow">
@@ -88,7 +88,7 @@ function PillarCard({ pillar, className }) {
             <p className="mt-3 font-mono text-sm text-ice md:mt-4">
               {pillar.theme} <span className="text-mist">· {pillar.meta}</span>
             </p>
-            <p className="mt-4 max-w-lg text-[0.95rem] leading-relaxed text-silver/80 md:mt-5 md:text-[1rem]">
+            <p className="mt-4 hidden max-w-lg text-[0.95rem] leading-relaxed text-silver/80 md:mt-5 md:block md:text-[1rem]">
               {pillar.description}
             </p>
             <span className="t-meta mt-5 inline-flex items-center gap-2 text-white md:mt-6">

@@ -147,7 +147,9 @@ export default function RoverStage({
     setReady(false);
   }, []);
 
-  const mountCanvas = capable && inView && !failed;
+  // Keep the canvas mounted once capable (unmounting on scroll can trigger
+  // context-loss and a sticky failed state, leaving only the poster).
+  const mountCanvas = capable && !failed;
   const showPoster = !capable || failed;
 
   return (

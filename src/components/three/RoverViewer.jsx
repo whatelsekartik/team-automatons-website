@@ -88,8 +88,9 @@ export default function RoverViewer({ onReady, onError, scrollProgressRef }) {
         gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
         onCreated={({ gl }) => {
           gl.domElement.addEventListener("webglcontextlost", (event) => {
+            // Prevent the default crash; a transient context loss shouldn't
+            // permanently replace the 3D model with the poster fallback.
             event.preventDefault();
-            onError?.();
           });
         }}
         style={{ background: "transparent" }}
